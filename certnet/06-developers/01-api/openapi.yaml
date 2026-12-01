@@ -1,56 +1,111 @@
 openapi: 3.0.3
 info:
   title: CertNet Integration API
+  version: 0.2.0
   description: |
-    Contract-first OpenAPI cho ghép DidResolver / StatusChecker / TrustRegistry.
-    Canonical docs: docs/certnet-docs/05-api/API-Contract.md + openapi.yaml.
-    How-to: docs/certnet-docs/06-developers/Implement-API-Contract.md.
-    Code copy for consumers / openapi-generator.
+    Contract-first OpenAPI cho hạ tầng DPKI CertNet (`did:certnet`, Credential Status, Trust Registry).
+    Nguồn chuẩn: `certnet-docs/06-developers/01-api/openapi.yaml` (bản copy đồng bộ tại `certnet-chain/docs/openapi.yaml`).
 
-    Implementation status (gateway :8000, localnet 25/11):
-    - READY reads: GET DID, GET/POST status check, GET trust lookup
-    - READY writes: POST /dids, PUT status entries, trust POST/PUT/DELETE/reject
-    - READY demo staging: trust pending-requests (submit/list/confirm/reject) — file queue; on-chain only after confirm
-    - 501: DID VM CRUD, DID deactivate, GET DID ?versionTime=
-  version: 0.1.0-draft
+    ## Kiến trúc ghi Non-custodial (v0.2.0)
+    - `certnet-gateway` **không giữ khóa riêng** của bất kỳ tổ chức hay server ứng dụng nào.
+    - Mọi endpoint ghi nhận `signerAddress` + payload và trả về `UnsignedTxResponse` (`chainId`, `accountNumber`, `sequence`, `fee`, `messages`).
+    - Phía gọi tự ký giao dịch cục bộ (`secp256k1`) rồi gửi lên `POST /v1/tx/broadcast`.
+    - Mọi phân quyền (`controller` DID, `owner` Status List, `RootAuthority` & `Accreditor` TIR) được cưỡng chế 100% on-chain.
+    - CertNet là hạ tầng thuần DPKI và **không** lưu chứng thư X.509.
+
+    ## Trạng thái triển khai (v0.2.0)
+    - **READY Reads:** `GET /dids/{did}` (có `versionId`, `versionTime`, `DID_DEACTIVATED`), `GET /credential-statuses/{id}` (single index hoặc full list + `ETag`/`gzip`), `POST /credential-statuses/check`, `GET /trust-registry/issuers/{did}` (`displayName`, `accreditedBy`, strict `vcType`, `atTime`), `GET /trust-registry/accreditors/{id}`. Mọi response đọc đều trả `chain.blockHeight` thật và hỗ trợ `?prove=true` (Merkle `proofOps`).
+    - **READY Non-custodial Writes:** `POST /tx/broadcast`, toàn bộ vòng đời khóa DID (create/add/rotate/revoke/deactivate, hỗ trợ P-256 & Ed25519), tạo & cập nhật Status List (`revoked` là trạng thái cuối), chuỗi công nhận TIR 2 cấp (`accreditors` + `issuers`).
   contact:
     name: hugmanh / CertNet
 
 servers:
   - url: http://localhost:8000/v1
-    description: local gateway (certnet-gateway repo · extractable) — READY paths
-  - url: http://localhost:1317/v1
-    description: local LCD/REST node (Cosmos) — không thay gateway Integration API
+    description: Local gateway (certnet-gateway) — READY paths
+  - url: http://localhost:1317
+    description: Local Cosmos LCD/REST node (chỉ dùng cho truy vấn account/tx nội bộ)
   - url: https://api.testnet.certnet.example/v1
-    description: testnet (TBD — chưa công bố)
+    description: Testnet (TBD)
   - url: https://api.certnet.example/v1
-    description: mainnet (TBD)
+    description: Mainnet (TBD)
 
 tags:
   - name: DidResolver
+    description: Phân giải did:certnet (mới nhất hoặc theo lịch sử versionId/versionTime)
   - name: StatusChecker
+    description: Kiểm tra trạng thái thu hồi (tải cả danh sách kèm ETag hoặc tra theo index)
   - name: TrustRegistry
+    description: Tra cứu nơi cấp (Issuer) và bên công nhận (Accreditor) trong TIR
+  - name: Transactions
+    description: Phát tán giao dịch Cosmos đã ký từ phía gọi (Non-custodial)
   - name: WriteDID
+    description: Chuẩn bị giao dịch quản lý vòng đời DID & khóa (P-256 / Ed25519)
   - name: WriteStatus
+    description: Chuẩn bị giao dịch tạo Status List và cập nhật trạng thái thu hồi
   - name: WriteTrust
+    description: Chuẩn bị giao dịch quản trị TIR 2 cấp (Root Authority -> Accreditor -> Issuer)
 
 paths:
+  /tx/broadcast:
+    post:
+      tags: [Transactions]
+      operationId: broadcastSignedTx
+      summary: "[READY] Phát tán giao dịch Cosmos đã ký (Non-custodial)"
+      description: |
+        Nhận giao dịch Cosmos protobuf đã được phía gọi tự ký (base64) và relay trực tiếp lên CometBFT RPC.
+        Lỗi từ chain được ánh xạ sang HTTP status và mã lỗi chuẩn (`UNAUTHORIZED`, `DID_DEACTIVATED`, `STATUS_ALREADY_REVOKED`, `ACCREDITOR_REVOKED`, `SCOPE_NOT_ALLOWED`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BroadcastSignedTxRequest'
+      responses:
+        '200':
+          description: Broadcast thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BroadcastSignedTxResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '410':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+
   /dids/{did}:
     get:
       tags: [DidResolver]
       operationId: resolveDid
-      summary: "[READY] Resolve did:certnet → DID Document"
+      summary: "[READY] Phân giải did:certnet → DID Document + metadata + chain height"
       description: |
-        READY trên gateway. Query `versionTime` → 501 VERSION_TIME_UNSUPPORTED.
+        Trả về DID Document mới nhất hoặc phiên bản lịch sử theo `versionId` / `versionTime`.
+        Nếu DID đã bị vô hiệu hóa ở phiên bản được truy vấn, trả HTTP `410 Gone` với mã `DID_DEACTIVATED`.
       parameters:
         - $ref: '#/components/parameters/DidPath'
+        - name: versionId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: uint64
+            minimum: 1
+          description: Số phiên bản cụ thể cần phân giải (bắt đầu từ 1).
         - name: versionTime
           in: query
           required: false
           schema:
             type: string
             format: date-time
-          description: "501 VERSION_TIME_UNSUPPORTED — chưa hỗ trợ resolve tại thời điểm T."
+          description: Mốc thời gian RFC3339; trả về phiên bản mới nhất có `updated <= versionTime` (dùng để kiểm giấy tờ cũ sau khi xoay khóa).
+        - $ref: '#/components/parameters/ProveQuery'
       responses:
         '200':
           description: DID resolved
@@ -60,9 +115,13 @@ paths:
                 $ref: '#/components/schemas/DidResolutionResult'
         '404':
           $ref: '#/components/responses/Error'
+        '410':
+          description: DID đã bị vô hiệu hóa (`DID_DEACTIVATED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
         '422':
-          $ref: '#/components/responses/Error'
-        '501':
           $ref: '#/components/responses/Error'
         '503':
           $ref: '#/components/responses/Error'
@@ -70,16 +129,9 @@ paths:
   /dids:
     post:
       tags: [WriteDID]
-      operationId: createDid
-      summary: "[READY] Tạo DID + verification method đầu (MsgCreateDid)"
-      description: |
-        READY. Gateway sinh `did:certnet:{network}:{hex}` và broadcast MsgCreateDid
-        (local demo ký qua certnetd keyring). Hiện chỉ dùng verificationMethods[0].
-      security:
-        - CertNetWriteAuth: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/CorrelationId'
+      operationId: prepareCreateDid
+      summary: "[READY] Chuẩn bị giao dịch tạo DID mới (MsgCreateDid)"
+      description: Hỗ trợ khóa P-256 (`kty: EC`, `crv: P-256`, `x`, `y`) và Ed25519 (`kty: OKP`, `crv: Ed25519`, `x`). Tài khoản ký (`signerAddress`) trở thành `controller` của DID.
       requestBody:
         required: true
         content:
@@ -87,17 +139,9 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateDidRequest'
       responses:
-        '201':
-          description: DID created (hoặc 202 nếu async — TBD)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DidResolutionResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
-          $ref: '#/components/responses/Error'
-        '403':
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
@@ -105,14 +149,11 @@ paths:
   /dids/{did}/verification-methods:
     post:
       tags: [WriteDID]
-      operationId: addVerificationMethod
-      summary: "[501] Thêm key vào DID"
-      description: Gateway trả 501 — chưa có Msg on-chain (ngoài scope 25/11).
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareAddVerificationMethod
+      summary: "[READY] Chuẩn bị giao dịch thêm khóa vào DID (MsgAddVerificationMethod)"
+      description: Chỉ `controller` của DID mới được phép thực thi on-chain.
       parameters:
         - $ref: '#/components/parameters/DidPath'
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -120,23 +161,19 @@ paths:
             schema:
               $ref: '#/components/schemas/AddVerificationMethodRequest'
       responses:
-        '501':
-          $ref: '#/components/responses/Error'
         '200':
-          description: Updated DID Document (khi implement)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DidResolutionResult'
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
 
   /dids/{did}/verification-methods/{vmId}:
     put:
       tags: [WriteDID]
-      operationId: updateVerificationMethod
-      summary: "[501] Cập nhật / xoay key"
-      description: Gateway route PUT → 501. (OpenAPI cũ dùng PATCH; code dùng PUT.)
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareRotateVerificationMethod
+      summary: "[READY] Chuẩn bị giao dịch xoay khóa DID (MsgRotateVerificationMethod)"
+      description: Thay khóa cũ bằng khóa mới, tăng `versionId` và lưu snapshot bất biến của phiên bản cũ để xác minh giấy tờ cũ qua `versionTime`.
       parameters:
         - $ref: '#/components/parameters/DidPath'
         - $ref: '#/components/parameters/VmIdPath'
@@ -145,71 +182,118 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateVerificationMethodRequest'
+              $ref: '#/components/schemas/RotateVerificationMethodRequest'
       responses:
-        '501':
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
           $ref: '#/components/responses/Error'
     delete:
       tags: [WriteDID]
-      operationId: revokeVerificationMethod
-      summary: "[501] Thu hồi key"
-      description: Gateway trả 501 — chưa có Msg on-chain.
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareRevokeVerificationMethod
+      summary: "[READY] Chuẩn bị giao dịch thu hồi khóa DID (MsgRevokeVerificationMethod)"
+      description: Gỡ khóa khỏi DID Document. Không cho phép gỡ khóa cuối cùng (phải dùng deactivate).
       parameters:
         - $ref: '#/components/parameters/DidPath'
         - $ref: '#/components/parameters/VmIdPath'
+        - $ref: '#/components/parameters/SignerAddressQuery'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignerOnlyRequest'
       responses:
-        '501':
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
-        '204':
-          description: Revoked (khi implement)
+        '422':
+          $ref: '#/components/responses/Error'
 
   /dids/{did}/deactivate:
     post:
       tags: [WriteDID]
-      operationId: deactivateDid
-      summary: "[501] Deactivate DID"
-      description: Gateway trả 501 — chưa có Msg deactivate.
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareDeactivateDid
+      summary: "[READY] Chuẩn bị giao dịch vô hiệu hóa vĩnh viễn DID (MsgDeactivateDid)"
       parameters:
         - $ref: '#/components/parameters/DidPath'
-        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignerOnlyRequest'
       responses:
-        '501':
-          $ref: '#/components/responses/Error'
         '200':
-          description: Deactivated (khi implement)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DidResolutionResult'
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+  /credential-statuses:
+    post:
+      tags: [WriteStatus]
+      operationId: prepareCreateStatusList
+      summary: "[READY] Chuẩn bị giao dịch tạo Status List mới (MsgCreateStatusList)"
+      description: Danh sách mới thuộc quyền sở hữu (`owner`) của `signerAddress`; chỉ `owner` mới được sửa các mục trong danh sách này.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStatusListRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
 
   /credential-statuses/{statusListId}:
     get:
       tags: [StatusChecker]
-      operationId: getCredentialStatus
-      summary: "[READY] Check status tại index trong status list"
+      operationId: getCredentialStatusOrFullList
+      summary: "[READY] Tải toàn bộ Status List (kèm ETag/gzip) hoặc tra 1 index"
+      description: |
+        - **Không truyền `?index=` (Khuyến nghị bảo vệ quyền riêng tư):** Trả về toàn bộ Status List kèm header `ETag` (hỗ trợ `If-None-Match` → `304 Not Modified` và `Accept-Encoding: gzip`), tránh làm lộ giấy tờ nào đang được kiểm.
+        - **Truyền `?index=`:** Trả về trạng thái của đúng `index` đó.
       parameters:
-        - name: statusListId
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/StatusListIdPath'
         - name: index
           in: query
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 0
+          description: Bỏ trống để tải toàn bộ danh sách; truyền số nguyên >= 0 để tra 1 mục.
+        - $ref: '#/components/parameters/ProveQuery'
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+          description: ETag từ lần tải trước để nhận `304 Not Modified` nếu danh sách chưa thay đổi.
       responses:
         '200':
-          description: Status result
+          description: Full Status List (khi không có index) hoặc CredentialStatusResult (khi có index)
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: ETag định danh phiên bản nội dung (khi tải full list)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CredentialStatusResult'
+                oneOf:
+                  - $ref: '#/components/schemas/FullStatusListResult'
+                  - $ref: '#/components/schemas/CredentialStatusResult'
+        '304':
+          description: Not Modified (ETag khớp)
         '404':
           $ref: '#/components/responses/Error'
         '422':
@@ -221,57 +305,37 @@ paths:
     post:
       tags: [StatusChecker]
       operationId: checkCredentialStatus
-      summary: "[READY] Check status (body) — single hoặc batch ≤100"
+      summary: "[READY] Tra trạng thái 1 mục bằng JSON body"
+      parameters:
+        - $ref: '#/components/parameters/ProveQuery'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              oneOf:
-                - $ref: '#/components/schemas/CredentialStatusRef'
-                - type: object
-                  required: [items]
-                  properties:
-                    items:
-                      type: array
-                      items:
-                        $ref: '#/components/schemas/CredentialStatusRef'
-                      maxItems: 100
+              $ref: '#/components/schemas/CredentialStatusRef'
       responses:
         '200':
-          description: Status result hoặc danh sách kết quả
+          description: Trạng thái mục
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: '#/components/schemas/CredentialStatusResult'
-                  - type: object
-                    required: [data]
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          $ref: '#/components/schemas/CredentialStatusResult'
+                $ref: '#/components/schemas/CredentialStatusResult'
         '404':
           $ref: '#/components/responses/Error'
         '422':
+          $ref: '#/components/responses/Error'
+        '503':
           $ref: '#/components/responses/Error'
 
   /credential-statuses/{statusListId}/entries:
     put:
       tags: [WriteStatus]
-      operationId: updateCredentialStatusEntry
-      summary: "[READY] Cập nhật status entry (MsgUpdateStatusEntry)"
-      description: READY — PUT (không phải POST). Broadcast MsgUpdateStatusEntry.
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareUpdateStatusEntry
+      summary: "[READY] Chuẩn bị giao dịch đổi trạng thái 1 mục (MsgUpdateStatusEntry)"
+      description: Chỉ `owner` của list mới được ghi. `valid` ↔ `suspended` đổi qua lại được; `revoked` là **trạng thái cuối** không thể đảo ngược on-chain.
       parameters:
-        - name: statusListId
-          in: path
-          required: true
-          schema:
-            type: string
-        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/StatusListIdPath'
       requestBody:
         required: true
         content:
@@ -280,20 +344,77 @@ paths:
               $ref: '#/components/schemas/UpdateStatusEntryRequest'
       responses:
         '200':
-          description: Updated entry
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+  /trust-registry/accreditors:
+    post:
+      tags: [WriteTrust]
+      operationId: prepareAddAccreditor
+      summary: "[READY] Chuẩn bị giao dịch chỉ định Accreditor (Root Authority only)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddAccreditorRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+
+  /trust-registry/accreditors/{accreditorId}:
+    get:
+      tags: [TrustRegistry]
+      operationId: lookupAccreditor
+      summary: "[READY] Tra cứu bên công nhận (Accreditor) theo ID hoặc địa chỉ Cosmos"
+      parameters:
+        - name: accreditorId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/ProveQuery'
+      responses:
+        '200':
+          description: Thông tin Accreditor
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CredentialStatusResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
-          $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
+                $ref: '#/components/schemas/AccreditorLookupResult'
         '404':
           $ref: '#/components/responses/Error'
-        '409':
+        '503':
+          $ref: '#/components/responses/Error'
+
+  /trust-registry/accreditors/{accreditorAddress}:
+    delete:
+      tags: [WriteTrust]
+      operationId: prepareRevokeAccreditor
+      summary: "[READY] Chuẩn bị giao dịch gỡ quyền Accreditor (Root Authority only)"
+      parameters:
+        - name: accreditorAddress
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/SignerAddressQuery'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignerOnlyRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
@@ -302,49 +423,47 @@ paths:
     get:
       tags: [TrustRegistry]
       operationId: lookupIssuer
-      summary: "[READY] Tra Trust Registry theo issuer DID"
+      summary: "[READY] Tra cứu nơi cấp (Issuer) trong Trust Registry (TIR)"
+      description: |
+        Trả về `displayName`, `accreditedBy`, `accreditingBody`, `validFrom`, `validUntil`, `chain.blockHeight`.
+        - `vcType` áp dụng **so khớp chính xác (strict match)**: không khớp trả `recognition: "unrecognized"`.
+        - `atTime` kiểm tra `validFrom <= atTime <= validUntil`: ngoài khoảng hiệu lực trả `recognition: "unrecognized"`.
+        - Lưu ý: Công nhận Verifier (bên xác minh) nằm ngoài phạm vi v0.2.
       parameters:
-        - name: issuerDid
-          in: path
-          required: true
-          schema:
-            type: string
-          description: URL-encoded DID
+        - $ref: '#/components/parameters/IssuerDidPath'
         - name: vcType
           in: query
           required: false
           schema:
             type: string
+          description: Loại VC cần kiểm tra (so khớp chính xác).
         - name: atTime
           in: query
           required: false
           schema:
             type: string
             format: date-time
+          description: Mốc thời gian RFC3339 cần kiểm tra hiệu lực công nhận.
+        - $ref: '#/components/parameters/ProveQuery'
       responses:
         '200':
-          description: Issuer record (recognized hoặc rejected)
+          description: Kết quả tra cứu TIR
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrustLookupResult'
         '404':
           $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
         '503':
           $ref: '#/components/responses/Error'
     put:
       tags: [WriteTrust]
-      operationId: updateIssuerTrust
-      summary: "[READY] Cập nhật scope / VC type (MsgUpdateIssuer)"
-      description: READY — PUT (không phải PATCH).
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareUpdateIssuer
+      summary: "[READY] Chuẩn bị giao dịch cập nhật Issuer (Accreditor đã ghi hoặc Root)"
       parameters:
-        - name: issuerDid
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/IssuerDidPath'
       requestBody:
         required: true
         content:
@@ -353,52 +472,37 @@ paths:
               $ref: '#/components/schemas/UpdateTrustIssuerRequest'
       responses:
         '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrustLookupResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
-        '404':
+        '422':
           $ref: '#/components/responses/Error'
     delete:
       tags: [WriteTrust]
-      operationId: deleteIssuerTrust
-      summary: "[READY] Hard-delete issuer record (MsgDeleteIssuer)"
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareDeleteIssuer
+      summary: "[READY] Chuẩn bị giao dịch xóa Issuer (Accreditor đã ghi hoặc Root)"
       parameters:
-        - name: issuerDid
-          in: path
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/IssuerDidPath'
+        - $ref: '#/components/parameters/SignerAddressQuery'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignerOnlyRequest'
       responses:
-        '204':
-          description: Deleted
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
-        '404':
+        '422':
           $ref: '#/components/responses/Error'
 
   /trust-registry/issuers:
     post:
       tags: [WriteTrust]
-      operationId: addIssuerTrust
-      summary: "[READY] Thêm / công nhận issuer (MsgRegisterIssuer)"
-      security:
-        - CertNetWriteAuth: []
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
+      operationId: prepareRegisterIssuer
+      summary: "[READY] Chuẩn bị giao dịch đăng ký Issuer mới (Accreditor đang Active hoặc Root)"
       requestBody:
         required: true
         content:
@@ -406,19 +510,9 @@ paths:
             schema:
               $ref: '#/components/schemas/AddTrustIssuerRequest'
       responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrustLookupResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
-          $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
-        '409':
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
           $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
@@ -426,168 +520,25 @@ paths:
   /trust-registry/issuers/{issuerDid}/reject:
     post:
       tags: [WriteTrust]
-      operationId: rejectIssuerTrust
-      summary: "[READY] Từ chối / rút công nhận issuer (MsgRejectIssuer)"
-      security:
-        - CertNetWriteAuth: []
+      operationId: prepareRejectIssuer
+      summary: "[READY] Chuẩn bị giao dịch đánh dấu từ chối Issuer (MsgRejectIssuer)"
       parameters:
-        - name: issuerDid
-          in: path
-          required: true
-          schema:
-            type: string
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                reason:
-                  type: string
-      responses:
-        '200':
-          description: Rejected
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrustLookupResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '401':
-          $ref: '#/components/responses/Error'
-        '403':
-          $ref: '#/components/responses/Error'
-        '404':
-          $ref: '#/components/responses/Error'
-
-  /trust-registry/pending-requests:
-    get:
-      tags: [WriteTrust]
-      operationId: listPendingTrustRequests
-      summary: "[READY][demo staging] Liệt kê yêu cầu công nhận chờ xử lý"
-      description: |
-        Hàng đợi file trên gateway — **không** phải state on-chain.
-        Chain x/trust không có pending; chỉ sau confirm mới gọi MsgRegisterIssuer.
-      parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [pending, confirmed, rejected]
-      responses:
-        '200':
-          description: Danh sách yêu cầu staging
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PendingTrustListResult'
-    post:
-      tags: [WriteTrust]
-      operationId: submitPendingTrustRequest
-      summary: "[READY][demo staging] Issuer gửi yêu cầu công nhận (chưa on-chain)"
-      description: |
-        Ghi vào hàng đợi chờ công nhận (demo staging). **Không** broadcast RegisterIssuer.
-        Cơ quan công nhận (accreditingBody) xác nhận ở /confirm mới ghi sổ tin cậy.
-      security:
-        - CertNetWriteAuth: []
+        - $ref: '#/components/parameters/IssuerDidPath'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddTrustIssuerRequest'
+              $ref: '#/components/schemas/RejectTrustIssuerRequest'
       responses:
-        '202':
-          description: Đã nhận vào hàng đợi staging (chưa on-chain)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PendingTrustRequest'
+        '200':
+          $ref: '#/components/responses/UnsignedTx'
+        '400':
+          $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
 
-  /trust-registry/pending-requests/{requestId}/confirm:
-    post:
-      tags: [WriteTrust]
-      operationId: confirmPendingTrustRequest
-      summary: "[READY][demo staging] Accreditor xác nhận → MsgRegisterIssuer"
-      description: |
-        Chỉ endpoint này (trong luồng demo 2 vai) mới gọi RegisterIssuer on-chain.
-        Vai trò xác nhận = cơ quan công nhận (accreditingBody).
-      security:
-        - CertNetWriteAuth: []
-      parameters:
-        - name: requestId
-          in: path
-          required: true
-          schema:
-            type: string
-        - $ref: '#/components/parameters/IdempotencyKey'
-      responses:
-        '201':
-          description: Đã công nhận on-chain
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PendingTrustConfirmResult'
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '404':
-          $ref: '#/components/responses/Error'
-        '409':
-          $ref: '#/components/responses/Error'
-        '503':
-          $ref: '#/components/responses/Error'
-
-  /trust-registry/pending-requests/{requestId}/reject:
-    post:
-      tags: [WriteTrust]
-      operationId: rejectPendingTrustRequest
-      summary: "[READY][demo staging] Accreditor từ chối yêu cầu"
-      description: |
-        Đánh dấu rejected trên hàng đợi staging. Nếu issuer đã có trên chuỗi thì gọi MsgRejectIssuer;
-        nếu chưa từng confirm thì chỉ cập nhật local (không TX giả).
-      security:
-        - CertNetWriteAuth: []
-      parameters:
-        - name: requestId
-          in: path
-          required: true
-          schema:
-            type: string
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                reason:
-                  type: string
-      responses:
-        '200':
-          description: Đã từ chối (staging ± on-chain nếu đã có record)
-        '202':
-          $ref: '#/components/responses/TxAccepted'
-        '404':
-          $ref: '#/components/responses/Error'
-        '409':
-          $ref: '#/components/responses/Error'
-
 components:
-  securitySchemes:
-    CertNetWriteAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: TBD
-      description: |
-        Placeholder. Production có thể là signed chain tx thay vì Bearer JWT.
-        Chi tiết TBD trong CertNet API Contract §4.
-
   parameters:
     DidPath:
       name: did
@@ -595,41 +546,58 @@ components:
       required: true
       schema:
         type: string
-      description: Full DID, URL-encoded (did%3Acertnet%3A...)
+        example: did:certnet:testnet:zDnaSampleP256Issuer01
+    IssuerDidPath:
+      name: issuerDid
+      in: path
+      required: true
+      schema:
+        type: string
+        example: did:certnet:testnet:zDnaSampleP256Issuer01
     VmIdPath:
       name: vmId
       in: path
       required: true
       schema:
         type: string
-      description: Verification method id hoặc fragment (TBD encoding)
-    IdempotencyKey:
-      name: Idempotency-Key
-      in: header
+        example: key-1
+      description: Fragment ID của verification method (không kèm `#`).
+    StatusListIdPath:
+      name: statusListId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: sl-sample-01
+    ProveQuery:
+      name: prove
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: false
+      description: Đặt `true` để nhận kèm bằng chứng Merkle (`proof.ops`) từ CometBFT `/abci_query`.
+    SignerAddressQuery:
+      name: signerAddress
+      in: query
       required: false
       schema:
         type: string
-        format: uuid
-    CorrelationId:
-      name: X-Correlation-Id
-      in: header
-      required: false
-      schema:
-        type: string
+      description: Địa chỉ Cosmos của người ký giao dịch (có thể truyền qua query hoặc JSON body).
 
   responses:
+    UnsignedTx:
+      description: Giao dịch chưa ký (Non-custodial) để phía gọi tự ký cục bộ rồi gửi lên `/v1/tx/broadcast`
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnsignedTxResponse'
     Error:
-      description: Error response
+      description: Lỗi chuẩn hóa theo bảng mã CertNet
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorBody'
-    TxAccepted:
-      description: Write accepted, chờ commit (async)
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/TxAccepted'
 
   schemas:
     ErrorBody:
@@ -639,62 +607,156 @@ components:
         code:
           type: string
           enum:
-            - DID_NOT_FOUND
             - DID_INVALID
+            - DID_NOT_FOUND
+            - DID_ALREADY_EXISTS
             - DID_DEACTIVATED
-            - VERSION_TIME_UNSUPPORTED
-            - VERSION_NOT_FOUND
+            - DID_VERSION_NOT_FOUND
+            - UNSUPPORTED_KEY_TYPE
+            - STATUS_LIST_INVALID
             - STATUS_LIST_NOT_FOUND
             - STATUS_INDEX_OUT_OF_RANGE
             - CREDENTIAL_STATUS_UNKNOWN
+            - STATUS_ALREADY_REVOKED
             - ISSUER_NOT_FOUND
-            - ISSUER_REJECTED
+            - ACCREDITOR_INVALID
+            - ACCREDITOR_NOT_FOUND
+            - ACCREDITOR_REVOKED
+            - SCOPE_NOT_ALLOWED
+            - SIGNER_REQUIRED
             - UNAUTHORIZED
-            - FORBIDDEN
-            - INVALID_SIGNATURE
-            - RATE_LIMITED
+            - INVALID_PARAMETER
+            - INVALID_REQUEST
+            - ALREADY_EXISTS
+            - NOT_FOUND
+            - TX_REJECTED
+            - TX_FAILED
             - CHAIN_UNAVAILABLE
             - INTERNAL_ERROR
         message:
           type: string
-        details:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
-        correlationId:
-          type: string
 
-    ChainSelfCheck:
+    ChainMeta:
       type: object
+      required: [blockHeight]
       properties:
         blockHeight:
           type: integer
           format: int64
-          nullable: true
+          example: 128
+
+    MerkleProof:
+      type: object
+      properties:
+        height:
+          type: integer
+          format: int64
+        key:
+          type: string
+          description: Hex key đã truy vấn trong IAVL store
+        ops:
+          type: object
+          description: CometBFT proofOps gốc để bên kiểm xác minh với appHash tin cậy
+
+    Coin:
+      type: object
+      required: [denom, amount]
+      properties:
+        denom:
+          type: string
+          example: ucert
+        amount:
+          type: string
+          example: "500"
+
+    TxFee:
+      type: object
+      required: [amount, gas]
+      properties:
+        amount:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coin'
+        gas:
+          type: string
+          example: "200000"
+
+    UnsignedTxResponse:
+      type: object
+      required: [mode, chainId, signerAddress, accountNumber, sequence, fee, messages, broadcastEndpoint]
+      properties:
+        mode:
+          type: string
+          enum: [non_custodial]
+        chainId:
+          type: string
+          example: certnet-local-6
+        signerAddress:
+          type: string
+          example: certnet1...
+        accountNumber:
+          type: integer
+          format: uint64
+        sequence:
+          type: integer
+          format: uint64
+        fee:
+          $ref: '#/components/schemas/TxFee'
+        messages:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        broadcastEndpoint:
+          type: string
+          example: /v1/tx/broadcast
+
+    BroadcastSignedTxRequest:
+      type: object
+      required: [txBytes]
+      properties:
+        txBytes:
+          type: string
+          format: byte
+          description: Base64 của Cosmos Tx protobuf đã ký
+        mode:
+          type: string
+          enum: [sync, commit]
+          default: sync
+
+    BroadcastSignedTxResponse:
+      type: object
+      required: [txHash, code]
+      properties:
         txHash:
           type: string
-          nullable: true
-        proof:
-          description: Light-client / Merkle proof schema TBD
-          nullable: true
-          additionalProperties: true
+        code:
+          type: integer
+        rawLog:
+          type: string
+        height:
+          type: integer
+          format: int64
 
     PublicKeyJwk:
       type: object
-      required: [kty]
+      required: [kty, crv, x]
       properties:
         kty:
           type: string
-          enum: [OKP, EC]
+          enum: [EC, OKP]
+          example: EC
         crv:
           type: string
-          enum: [Ed25519, P-256]
+          enum: [P-256, Ed25519]
+          example: P-256
         x:
           type: string
+          example: axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY
         y:
           type: string
-          description: Required for P-256
+          description: Bắt buộc đối với P-256; bỏ trống đối với Ed25519
+          example: T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU
 
     VerificationMethod:
       type: object
@@ -702,6 +764,7 @@ components:
       properties:
         id:
           type: string
+          example: did:certnet:testnet:zDnaSampleP256Issuer01#key-1
         type:
           type: string
           example: JsonWebKey2020
@@ -712,9 +775,9 @@ components:
 
     DidDocument:
       type: object
-      required: [id, verificationMethod]
+      required: ["@context", id, verificationMethod]
       properties:
-        '@context':
+        "@context":
           type: array
           items:
             type: string
@@ -732,10 +795,8 @@ components:
           type: array
           items:
             type: string
-        capabilityInvocation:
-          type: array
-          items:
-            type: string
+        deactivated:
+          type: boolean
 
     DidMetadata:
       type: object
@@ -749,6 +810,9 @@ components:
         deactivated:
           type: boolean
         versionId:
+          type: integer
+          format: uint64
+        controllerAddress:
           type: string
 
     DidResolutionResult:
@@ -762,7 +826,95 @@ components:
         metadata:
           $ref: '#/components/schemas/DidMetadata'
         chain:
-          $ref: '#/components/schemas/ChainSelfCheck'
+          $ref: '#/components/schemas/ChainMeta'
+        proof:
+          $ref: '#/components/schemas/MerkleProof'
+
+    CreateDidRequest:
+      type: object
+      required: [signerAddress, verificationMethods]
+      properties:
+        signerAddress:
+          type: string
+        did:
+          type: string
+          description: Tùy chọn; nếu bỏ trống gateway tự sinh `did:certnet:{network}:{hex}`
+        network:
+          type: string
+          enum: [local, testnet, mainnet]
+          default: local
+        verificationMethods:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AddVerificationMethodRequest'
+
+    AddVerificationMethodRequest:
+      type: object
+      required: [idFragment, publicKeyJwk]
+      properties:
+        signerAddress:
+          type: string
+        idFragment:
+          type: string
+          example: key-1
+        type:
+          type: string
+          default: JsonWebKey2020
+        publicKeyJwk:
+          $ref: '#/components/schemas/PublicKeyJwk'
+        purposes:
+          type: array
+          items:
+            type: string
+
+    RotateVerificationMethodRequest:
+      type: object
+      required: [signerAddress, publicKeyJwk]
+      properties:
+        signerAddress:
+          type: string
+        newIdFragment:
+          type: string
+          example: key-2
+        publicKeyJwk:
+          $ref: '#/components/schemas/PublicKeyJwk'
+
+    SignerOnlyRequest:
+      type: object
+      required: [signerAddress]
+      properties:
+        signerAddress:
+          type: string
+
+    CreateStatusListRequest:
+      type: object
+      required: [signerAddress, statusListId]
+      properties:
+        signerAddress:
+          type: string
+        statusListId:
+          type: string
+          example: sl-uni-2026
+        maxIndex:
+          type: integer
+          format: uint64
+          default: 1000
+
+    UpdateStatusEntryRequest:
+      type: object
+      required: [signerAddress, index, status]
+      properties:
+        signerAddress:
+          type: string
+        index:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [valid, suspended, revoked]
+        reason:
+          type: string
 
     CredentialStatusRef:
       type: object
@@ -789,31 +941,91 @@ components:
           type: string
           format: date-time
         chain:
-          $ref: '#/components/schemas/ChainSelfCheck'
+          $ref: '#/components/schemas/ChainMeta'
+        proof:
+          $ref: '#/components/schemas/MerkleProof'
 
-    TrustSignature:
+    FullStatusListResult:
       type: object
+      required: [statusListId, maxIndex, entries]
       properties:
-        alg:
+        statusListId:
           type: string
-          example: EdDSA
-        jws:
+        owner:
           type: string
-          description: Placeholder — format TBD
-        signedBy:
-          type: string
-          description: DID URL of signing key
+        maxIndex:
+          type: integer
+        entries:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [valid, suspended, revoked]
+        chain:
+          $ref: '#/components/schemas/ChainMeta'
+        proof:
+          $ref: '#/components/schemas/MerkleProof'
 
-    TrustEvidence:
+    AccreditingBody:
       type: object
+      required: [id]
       properties:
-        type:
+        id:
           type: string
-        entryId:
+        name:
           type: string
-        registeredAt:
+
+    Accreditor:
+      type: object
+      required: [address, id, name, active]
+      properties:
+        address:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+        addedBy:
+          type: string
+        addedAt:
           type: string
           format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+
+    AccreditorLookupResult:
+      type: object
+      required: [accreditor]
+      properties:
+        accreditor:
+          $ref: '#/components/schemas/Accreditor'
+        chain:
+          $ref: '#/components/schemas/ChainMeta'
+        proof:
+          $ref: '#/components/schemas/MerkleProof'
+
+    AddAccreditorRequest:
+      type: object
+      required: [signerAddress, accreditorAddress, accreditorId, name]
+      properties:
+        signerAddress:
+          type: string
+        accreditorAddress:
+          type: string
+        accreditorId:
+          type: string
+        name:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
 
     TrustLookupResult:
       type: object
@@ -821,9 +1033,11 @@ components:
       properties:
         issuerDid:
           type: string
+        displayName:
+          type: string
         recognition:
           type: string
-          enum: [recognized, rejected]
+          enum: [recognized, rejected, unrecognized]
         reason:
           type: string
           nullable: true
@@ -835,90 +1049,30 @@ components:
           type: array
           items:
             type: string
+        accreditedBy:
+          type: string
+        accreditingBody:
+          $ref: '#/components/schemas/AccreditingBody'
         validFrom:
           type: string
           format: date-time
-          nullable: true
         validUntil:
           type: string
           format: date-time
-          nullable: true
-        accreditingBody:
-          type: object
-          nullable: true
-          properties:
-            id:
-              type: string
-            name:
-              type: string
-        evidence:
-          $ref: '#/components/schemas/TrustEvidence'
-        signature:
-          $ref: '#/components/schemas/TrustSignature'
         chain:
-          $ref: '#/components/schemas/ChainSelfCheck'
-
-    CreateDidRequest:
-      type: object
-      required: [verificationMethods]
-      properties:
-        network:
-          type: string
-          enum: [local, testnet, mainnet]
-        verificationMethods:
-          type: array
-          items:
-            $ref: '#/components/schemas/AddVerificationMethodRequest'
-
-    AddVerificationMethodRequest:
-      type: object
-      required: [idFragment, type, publicKeyJwk]
-      properties:
-        idFragment:
-          type: string
-          example: key-1
-        type:
-          type: string
-          example: JsonWebKey2020
-        publicKeyJwk:
-          $ref: '#/components/schemas/PublicKeyJwk'
-        purposes:
-          type: array
-          items:
-            type: string
-            enum: [authentication, assertionMethod, capabilityInvocation, keyAgreement]
-
-    UpdateVerificationMethodRequest:
-      type: object
-      properties:
-        publicKeyJwk:
-          $ref: '#/components/schemas/PublicKeyJwk'
-        purposes:
-          type: array
-          items:
-            type: string
-
-    UpdateStatusEntryRequest:
-      type: object
-      required: [index, status]
-      properties:
-        index:
-          type: integer
-          minimum: 0
-        status:
-          type: string
-          enum: [valid, suspended, revoked]
-        reason:
-          type: string
-        effectiveAt:
-          type: string
-          format: date-time
+          $ref: '#/components/schemas/ChainMeta'
+        proof:
+          $ref: '#/components/schemas/MerkleProof'
 
     AddTrustIssuerRequest:
       type: object
-      required: [issuerDid]
+      required: [signerAddress, issuerDid]
       properties:
+        signerAddress:
+          type: string
         issuerDid:
+          type: string
+        displayName:
           type: string
         scopes:
           type: array
@@ -931,113 +1085,22 @@ components:
         validFrom:
           type: string
           format: date-time
-          description: Accepted in API body; NOT written on-chain (MsgRegisterIssuer has no validity window yet)
         validUntil:
           type: string
           format: date-time
-          description: Accepted in API body; NOT written on-chain (MsgRegisterIssuer has no validity window yet)
         accreditingBodyId:
           type: string
         accreditingBodyName:
           type: string
-          description: Forwarded to MsgRegisterIssuer.accrediting_body_name
-
-    PendingTrustRequest:
-      type: object
-      required: [id, issuerDid, status, stagingNote, onChain]
-      properties:
-        id:
-          type: string
-        issuerDid:
-          type: string
-        scopes:
-          type: array
-          items:
-            type: string
-        vcTypes:
-          type: array
-          items:
-            type: string
-        accreditingBodyId:
-          type: string
-        status:
-          type: string
-          enum: [pending, confirmed, rejected]
-        reason:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        stagingNote:
-          type: string
-          example: hàng đợi chờ công nhận (demo staging)
-        onChain:
-          type: boolean
-          description: true chỉ khi đã confirm thành công (có recognition on-chain)
-        txHash:
-          type: string
-        recognition:
-          type: string
-          nullable: true
-          enum: [recognized, rejected]
-        message:
-          type: string
-
-    PendingTrustListResult:
-      type: object
-      required: [stagingNote, items]
-      properties:
-        stagingNote:
-          type: string
-        storePath:
-          type: string
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/PendingTrustRequest'
-
-    PendingTrustConfirmResult:
-      type: object
-      required: [id, issuerDid, recognition, onChain, requestStatus]
-      properties:
-        id:
-          type: string
-        requestStatus:
-          type: string
-          enum: [confirmed]
-        onChain:
-          type: boolean
-        stagingNote:
-          type: string
-        txHash:
-          type: string
-        issuerDid:
-          type: string
-        recognition:
-          type: string
-          enum: [recognized, rejected]
-        scopes:
-          type: array
-          items:
-            type: string
-        vcTypes:
-          type: array
-          items:
-            type: string
-        accreditingBody:
-          type: object
-          nullable: true
-        accreditingBodyId:
-          type: string
-        message:
-          type: string
 
     UpdateTrustIssuerRequest:
       type: object
+      required: [signerAddress]
       properties:
+        signerAddress:
+          type: string
+        displayName:
+          type: string
         scopes:
           type: array
           items:
@@ -1052,15 +1115,16 @@ components:
         validUntil:
           type: string
           format: date-time
+        accreditingBodyId:
+          type: string
+        accreditingBodyName:
+          type: string
 
-    TxAccepted:
+    RejectTrustIssuerRequest:
       type: object
-      required: [txHash, status]
+      required: [signerAddress]
       properties:
-        txHash:
+        signerAddress:
           type: string
-        status:
-          type: string
-          enum: [pending]
-        message:
+        reason:
           type: string
