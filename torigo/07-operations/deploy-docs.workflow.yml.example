@@ -1,0 +1,35 @@
+name: Deploy HeyJapan Docs to GitHub Pages
+
+# Vault này dùng để lưu trữ tài liệu HeyJapan (HEY-JAPAN + nest-be-jpl).
+# Nếu bạn kết nối với HugManh/docs-app (nhánh v5, workflow deploy.yml, site "heyjapan"):
+# workflow này tự kích hoạt deploy khi phần nội dung public thay đổi.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "01-get-started/**"
+      - "02-overview/**"
+      - "03-product/**"
+      - "04-architecture/**"
+      - "05-specs/**"
+      - "06-developers/**"
+      - "07-operations/**"
+      - "99-appendices/**"
+      - "Home.md"
+
+permissions:
+  contents: read
+
+jobs:
+  trigger:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy on HugManh/docs-app
+        env:
+          GH_TOKEN: ${{ secrets.SECRET_KEY }}
+        run: gh workflow run deploy.yml --repo HugManh/docs-app --ref v5 -f site=heyjapan
+

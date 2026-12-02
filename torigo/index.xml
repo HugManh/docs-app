@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+    <channel>
+      <title>ToriGo! Docs</title>
+      <link>https://hugmanh.github.io/docs-app/ToriGo!</link>
+      <description>Last 10 notes on ToriGo! Docs</description>
+      <generator>Quartz -- quartz.jzhao.xyz</generator>
+      <item>
+    <title>01-api</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/06-developers/01-api/</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/06-developers/01-api/</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>get-started</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/get-started</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/get-started</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>overview</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/overview</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/overview</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>product</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/product</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/product</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>architecture</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/architecture</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/architecture</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>modules</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/modules</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/modules</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>spec</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/spec</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/spec</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>auth</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/auth</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/auth</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>security</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/security</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/security</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item><item>
+    <title>radar</title>
+    <link>https://hugmanh.github.io/docs-app/ToriGo!/tags/radar</link>
+    <guid>https://hugmanh.github.io/docs-app/ToriGo!/tags/radar</guid>
+    <description><![CDATA[  ]]></description>
+    <pubDate>Wed, 02 Dec 2026 08:39:15 GMT</pubDate>
+  </item>
+    </channel>
+  </rss>
