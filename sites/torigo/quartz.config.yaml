@@ -1,5 +1,5 @@
 ﻿# yaml-language-server: $schema=../../quartz/plugins/quartz-plugins.schema.json
-# Cấu hình Quartz cho site hey-japan-docs.
+# Cấu hình Quartz cho site torigo-docs.
 # scripts/build-site.sh copy file này ra gốc repo trước khi build.
 # Nội dung lấy từ vault theo sites/ToriGo!/sync.map.
 configuration:
@@ -255,7 +255,7 @@ plugins:
     options:
       links:
         GitHub: https://github.com/HugManh
-        ToriGo! Docs: https://github.com/HugManh/hey-japan-docs
+        ToriGo! Docs: https://github.com/HugManh/torigo-docs
     layout:
       position: footer
       priority: 50

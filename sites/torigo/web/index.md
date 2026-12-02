@@ -26,7 +26,7 @@ tags:
 ## Bản đồ thư mục
 
 ```text
-hey-japan-docs/
+torigo-docs/
 ├── 01-get-started/       01. Bắt đầu
 ├── 02-overview/          02. Tổng quan
 ├── 03-product/           03. Sản phẩm
