@@ -1,15 +1,15 @@
-# yaml-language-server: $schema=../../quartz/plugins/quartz-plugins.schema.json
+﻿# yaml-language-server: $schema=../../quartz/plugins/quartz-plugins.schema.json
 # Cấu hình Quartz cho site hey-japan-docs.
 # scripts/build-site.sh copy file này ra gốc repo trước khi build.
-# Nội dung lấy từ vault theo sites/heyjapan/sync.map.
+# Nội dung lấy từ vault theo sites/ToriGo!/sync.map.
 configuration:
-  pageTitle: HeyJapan Docs
-  pageTitleSuffix: " · HeyJapan"
+  pageTitle: ToriGo! Docs
+  pageTitleSuffix: " · ToriGo!"
   enableSPA: true
   enablePopovers: true
   analytics: null
   locale: vi-VN
-  baseUrl: hugmanh.github.io/docs-app/heyjapan
+  baseUrl: hugmanh.github.io/docs-app/ToriGo!
   ignorePatterns:
     - private
     - templates
@@ -255,7 +255,7 @@ plugins:
     options:
       links:
         GitHub: https://github.com/HugManh
-        HeyJapan Docs: https://github.com/HugManh/hey-japan-docs
+        ToriGo! Docs: https://github.com/HugManh/hey-japan-docs
     layout:
       position: footer
       priority: 50
@@ -297,3 +297,4 @@ layout:
       positions:
         right: []
     bases: {}
+

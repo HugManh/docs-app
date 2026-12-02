@@ -1,14 +1,14 @@
----
+﻿---
 title: Trang chủ
-description: Trang chủ tài liệu HeyJapan — Tổng quan, Sản phẩm, Kiến trúc, Đặc tả, Phát triển, Vận hành, Phụ lục
+description: Trang chủ tài liệu ToriGo! — Tổng quan, Sản phẩm, Kiến trúc, Đặc tả, Phát triển, Vận hành, Phụ lục
 tags:
   - moc
-  - heyjapan
+  - ToriGo!
 ---
 
-# HeyJapan Docs
+# ToriGo! Docs
 
-> **HeyJapan** là nền tảng học tiếng Nhật toàn diện (Kana, Từ vựng, Ngữ pháp, Kanji, Đọc hiểu, Nghe nói, Đề thi JLPT N5–N1) gồm Frontend Web App (**HEY-JAPAN** — Next.js 16) và Backend API & CMS (**nest-be-jpl** — NestJS 11 + Prisma + PostgreSQL).
+> **ToriGo!** là nền tảng học tiếng Nhật toàn diện (Kana, Từ vựng, Ngữ pháp, Kanji, Đọc hiểu, Nghe nói, Đề thi JLPT N5–N1) gồm Frontend Web App (**HEY-JAPAN** — Next.js 16) và Backend API & CMS (**nest-be-jpl** — NestJS 11 + Prisma + PostgreSQL).
 
 ## Đọc nhanh
 
@@ -36,3 +36,4 @@ hey-japan-docs/
 ├── 07-operations/        07. Vận hành (Bảo mật, Deploy)
 └── 99-appendices/        99. Phụ lục (Thuật ngữ, FAQ)
 ```
+
