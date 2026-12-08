@@ -144,7 +144,7 @@
     <lastmod>2026-11-25T07:21:34.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/faq</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -183,7 +183,10 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/cosmos-sdk</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
+  </url><url>
+    <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/cosmos</loc>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/credential-status</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -213,7 +216,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/grpc</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/handover</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -222,7 +225,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/iavl-tree</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/issuer</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -231,7 +234,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/lcd</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/localnet</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -243,7 +246,10 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/merkle-proof</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
+  </url><url>
+    <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/merkle-tree</loc>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/non-custodial</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -258,7 +264,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/pii</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/pki</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -285,7 +291,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/secp256k1</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/selective-disclosure</loc>
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
@@ -345,7 +351,7 @@
     <lastmod>2026-12-08T07:42:39.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/x509</loc>
-    <lastmod>2026-12-08T07:42:39.000Z</lastmod>
+    <lastmod>2026-12-08T09:34:55.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/</loc>
     <lastmod>2026-11-25T07:21:34.000Z</lastmod>
@@ -354,206 +360,209 @@
     <lastmod>2026-11-25T07:21:34.000Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/</loc>
-    <lastmod>2026-12-08T08:09:16.678Z</lastmod>
+    <lastmod>2026-12-08T09:35:33.399Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/99-appendices/glossary/</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/contribute</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/meta</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/start</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/moc</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/overview</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/blockchain</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/fundamentals</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/dpki</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/ssi</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/did</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/cosmos</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/cometbft</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/appchain</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/value</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/mega-app</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/boundaries</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/governance</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/w3c</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/certnet</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/organization</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/open-questions</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/phases</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/architecture</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/privacy</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/data</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/modules</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/cryptography</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/merkle</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/iavl</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/consensus</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/cosmos-sdk</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/state-machine</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/non-custodial</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/security</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/operations</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/specs</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/credential-status</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/trust-registry</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/project</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/api</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/contract</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/fees</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/latency</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/gateway</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/developers</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/howto</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/interfaces</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/sdk</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/guides</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/handover</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/handoff</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/checklist</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/localnet</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/how-to</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/test-vectors</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/testing</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/mainnet</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/stub</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/testnet</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/versioning</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/glossary</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/appendices</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/faq</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/conventions</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
+  </url><url>
+    <loc>https://hugmanh.github.io/docs-app/certnet/tags/data-structure</loc>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/errors</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url><url>
     <loc>https://hugmanh.github.io/docs-app/certnet/tags/</loc>
-    <lastmod>2026-12-08T08:09:21.969Z</lastmod>
+    <lastmod>2026-12-08T09:35:40.281Z</lastmod>
   </url></urlset>
